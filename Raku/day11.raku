@@ -29,12 +29,12 @@ sub MAIN(Str $type = 'test', $index = 0) {
 
     my Device %devices1{Str} = parse-devices(read_grouped_input($file, 0));
     my $p1 = solve-part-one(%devices1);
-    say "Part One: $p1";
+    say "Part One: the number of routes from you to out is $p1";
 
     my Device %devices2{Str} = %devices1;
     %devices2 = parse-devices(read_grouped_input($file, 1)) if $type eq 'test';
     my $p2 = solve-part-two(%devices2);
-    say "Part Two: $p2";
+    say "Part Two: the number of routes from svr to out thru fft and dac is $p2";
 }
 
 sub parse-devices(@input) {
@@ -53,7 +53,6 @@ sub solve-part-two(%devices --> Int) {
 
 	my $dac-to-fft = count-routes-simple('dac', 'fft', %devices);
 
-    say $dac-to-fft;
     if $dac-to-fft > 0 {
         # svr --> dac --> fft --> out
         my $svr-to-dac = count-routes-simple('svr', 'dac', %devices);
@@ -63,11 +62,8 @@ sub solve-part-two(%devices --> Int) {
     else {
         # svr --> fft --> dac --> out
         my $svr-to-fft = count-routes-simple('svr', 'fft', %devices);
-        say $svr-to-fft;
         my $fft-to-dac = count-routes-simple('fft', 'dac', %devices);
-        say $fft-to-dac;
         my $dac-to-out = count-routes-simple('dac', 'out', %devices);
-        say $dac-to-out;
         $result = $svr-to-fft * $fft-to-dac * $dac-to-out;
     }
 
