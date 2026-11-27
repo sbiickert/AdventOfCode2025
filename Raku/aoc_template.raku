@@ -1,28 +1,28 @@
 #!/usr/bin/env raku
 
-use lib $*PROGRAM.dirname ~ '/lib';
+use lib $*PROGRAM.sibling('lib');
 use AOC::Util;
 #use AOC::Geometry;
 #use AOC::Grid;
 
-my $INPUT_PATH = '../Input';
-my $INPUT_FILE = 'day<##>_test.txt';
-#my $INPUT_FILE = 'day<##>_challenge.txt';
-my @input = read_input("$INPUT_PATH/$INPUT_FILE");
+sub MAIN(Str $type = 'test', $index = 0) {
+    say "Advent of Code <##>, Day <##>: <##>";
+    my $file = "../Input/day<##>_{ $type }.txt";
+    my @input = read_grouped_input($file, $index);
 
-say "Advent of Code <##>, Day <##>: <##>";
+    my $p1 = solve-part-one(@input);
+    say "Part One: $p1";
 
-solve_part_one(@input);
-#solve_part_two(@input);
-
-exit( 0 );
-
-sub solve_part_one(@input) {
-	
-    say "Part One:  ";
+    my $p2 = solve-part-two(@input);
+    say "Part Two: $p2";
 }
 
-sub solve_part_two(@input) {
+sub solve-part-one(@input --> Int) {
+
+	return 1;
+}
+
+sub solve-part-two(@input --> Int) {
 	
-    say "Part Two:  ";
+    return 2;
 }

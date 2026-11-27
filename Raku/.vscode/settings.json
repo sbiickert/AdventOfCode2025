@@ -1,0 +1,6 @@
+{
+    "raku.syntaxCheckEnabled": true,
+    "raku.includePaths": [
+        "lib"
+    ]
+}
