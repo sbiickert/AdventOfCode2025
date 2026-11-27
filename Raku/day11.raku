@@ -26,36 +26,66 @@ class Device {
 sub MAIN(Str $type = 'test', $index = 0) {
     say "Advent of Code 2025, Day 11: Reactor";
     my $file = "../Input/day11_{ $type }.txt";
-    my @input = read_grouped_input($file, $index);
 
-    my @device-list = @input.map({ Device.from-str($_) });
-    my Device %devices{Str} = @device-list.map({ .id => $_ });
-    %devices{'out'} = Device.new(id => 'out', outputs => Set());
-
-    my $p1 = solve-part-one(%devices);
+    my Device %devices1{Str} = parse-devices(read_grouped_input($file, 0));
+    my $p1 = solve-part-one(%devices1);
     say "Part One: $p1";
 
-    my $p2 = solve-part-two(@input);
+    my Device %devices2{Str} = %devices1;
+    %devices2 = parse-devices(read_grouped_input($file, 1)) if $type eq 'test';
+    my $p2 = solve-part-two(%devices2);
     say "Part Two: $p2";
 }
 
+sub parse-devices(@input) {
+    my @device-list = @input.map({ Device.from-str($_) });
+    my Device %devices{Str} = @device-list.map({ .id => $_ });
+    %devices{'out'} = Device.new(id => 'out', outputs => Set());
+    return %devices;
+}
+
 sub solve-part-one(%devices --> Int) {
-    my Int %cache{Str} is default(0) = {};
-    my $count = count-routes(from-label => 'you',
-                             to-label => 'out', 
+	return count-routes-simple('you', 'out', %devices);
+}
+
+sub solve-part-two(%devices --> Int) {
+    my $result = 0;
+
+	my $dac-to-fft = count-routes-simple('dac', 'fft', %devices);
+
+    say $dac-to-fft;
+    if $dac-to-fft > 0 {
+        # svr --> dac --> fft --> out
+        my $svr-to-dac = count-routes-simple('svr', 'dac', %devices);
+        my $fft-to-out = count-routes-simple('fft', 'out', %devices);
+        $result = $svr-to-dac * $dac-to-fft * $fft-to-out;
+    }
+    else {
+        # svr --> fft --> dac --> out
+        my $svr-to-fft = count-routes-simple('svr', 'fft', %devices);
+        say $svr-to-fft;
+        my $fft-to-dac = count-routes-simple('fft', 'dac', %devices);
+        say $fft-to-dac;
+        my $dac-to-out = count-routes-simple('dac', 'out', %devices);
+        say $dac-to-out;
+        $result = $svr-to-fft * $fft-to-dac * $dac-to-out;
+    }
+
+    return $result;
+}
+
+sub count-routes-simple(Str $from-label, Str $to-label, Device %devices --> Int) {
+    my Int %cache{Str} is default(-1) = {};
+    my $count = count-routes(from-label => $from-label,
+                             to-label => $to-label, 
                              devices => %devices,
                              cache => %cache);
 	return $count;
 }
 
-sub solve-part-two(@input --> Int) {
-	
-    return 2;
-}
-
 sub count-routes(Str :$from-label, Str :$to-label, 
                  Device :%devices, Int :%cache --> Int) { # rakudo does not support declaring the key type
-    if %cache{$from-label} > 0 {
+    if %cache{$from-label} >= 0 {
         return %cache{$from-label};
     }
     if $from-label eq $to-label { return 1; }
